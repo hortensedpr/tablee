@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tablée — jeux et débats entre potes</title>
+<meta name="description" content="Une personne lit, tout le monde débat. C'est un 10 mais…, Tu préfères, red flags, débats absurdes, défis et jeux à boire.">
+<meta name="theme-color" content="#FFD23F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sun:#FFD23F;--ink:light-dark(#1B1B2F,#F6F1E3);--bg:light-dark(#FFF8E7,#14142A);--card:light-dark(#fff,#22223D);--line:light-dark(#1B1B2F,#F6F1E3);--pink:#FF5A7A;--mute:light-dark(#5b5b70,#b8b6c9);--soft:light-dark(#FFF0BF,#2c2c4a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h2,h3,.big{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:44px;padding:8px 14px;font-weight:700}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input,textarea,select{font-size:16px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;width:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sun);color:#1B1B2F;border-bottom:3px solid #1B1B2F;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+.logo{display:flex;align-items:center;gap:10px;font-size:28px}.logo svg{width:40px;height:40px;flex:none}
+.tag{font-size:13px;font-weight:600;opacity:.8}
+</style>
+<header><div class="wrap">
+ <div class="logo big"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="22" fill="#FF5A7A" stroke="#1B1B2F" stroke-width="4"/><circle cx="32" cy="34" r="10" fill="#fff" stroke="#1B1B2F" stroke-width="4"/><path d="M14 12l6 8M50 12l-6 8M32 4v9" stroke="#1B1B2F" stroke-width="4" stroke-linecap="round"/></svg>Tablée</div>
+ <div class="tag">Une personne lit, tout le monde débat.</div>
+</div></header>
+
+<style>
+.view{padding:18px 0 8px}
+.modes{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.modes button{flex:none;border-radius:99px;font-size:14px;min-height:40px}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cat{text-align:left;padding:14px;border-radius:20px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:4px 4px 0 var(--line)}
+.cat:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.cat .ico{font-size:30px;line-height:1}
+.cat b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:18px;line-height:1.1;display:block;color:#1B1B2F}
+.cat small{display:block;font-size:13px;font-weight:600;color:#1B1B2F;opacity:.75;margin-top:4px}
+.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;min-height:96px}
+.roulette{background:var(--ink)}.roulette b,.roulette small{color:var(--bg)}
+.how{background:var(--soft);border-radius:18px;padding:12px 14px;font-size:15px;margin:4px 0 14px}
+</style>
+<main class="wrap">
+<section class="view" id="v-jouer">
+ <h2 style="font-size:34px">On lance quoi ?</h2>
+ <div class="how">📱 Une seule personne tient le téléphone et lit la carte à voix haute. Les autres réagissent, se disputent, argumentent. Touche la carte pour passer à la suivante.</div>
+ <div class="lbl">Ambiance</div>
+ <div class="modes" id="modes" role="group" aria-label="Ambiance"></div>
+ <div class="grid" id="cats"></div>
+ <div class="lbl" style="margin-top:22px">✨ Pour toi</div>
+ <div class="ai" id="aiBox"></div>
+ <div class="lbl" style="margin-top:22px">👍 Tes cartes aimées</div>
+ <div id="favList"></div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top button{border-radius:99px;font-size:14px}
+.count{font-size:13px;font-weight:700;color:var(--mute)}
+.card{background:var(--card);border:3px solid var(--line);border-radius:28px;box-shadow:6px 6px 0 var(--line);overflow:hidden;cursor:pointer;user-select:none;touch-action:pan-y}
+.card-head{padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:3px solid var(--line);color:#1B1B2F;font-weight:800;font-size:14px}
+.card-body{padding:26px 20px 22px;min-height:min(56vh,440px);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.lead{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,9vw,48px);line-height:1;color:var(--pink)}
+.prompt{font-family:"Archivo Black",sans-serif;font-size:clamp(25px,6.8vw,36px);line-height:1.12}
+.or{font-family:"Archivo Black",sans-serif;color:var(--pink);font-size:22px}
+.relance{font-size:15px;color:var(--mute);border-top:2px dashed var(--soft);padding-top:12px}
+.pill{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;background:#1B1B2F;color:#fff}
+.timer{font-family:"Archivo Black",sans-serif;font-size:40px}
+.trow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;margin-top:16px}
+.ctl .next{background:var(--pink);color:#fff;font-size:18px;min-height:56px;box-shadow:4px 4px 0 var(--line)}
+.ctl .ic{width:56px;min-height:56px;font-size:20px;padding:0}
+.ic[aria-pressed=true]{background:var(--sun);color:#1B1B2F}.ic.no:active{background:#ffd6dc}.ic.yes:active{background:#c9f2e9}
+.ai{background:linear-gradient(135deg,#FF5A7A,#9B8CFF);color:#fff;border:3px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:10px;box-shadow:4px 4px 0 var(--line)}.ai b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:20px}.ai .row2{display:flex;gap:8px;flex-wrap:wrap}.ai button{background:#fff;color:#1B1B2F}.ai small{font-size:13px;opacity:.9}
+.rules{margin:0;padding-left:22px;display:grid;gap:8px;font-size:17px}.sub{font-size:15px;color:var(--mute)}.warn{font-size:13px;color:var(--mute);background:var(--soft);border-radius:12px;padding:8px 10px}
+.hint{text-align:center;font-size:13px;color:var(--mute);margin-top:10px}
+.linkish{border:0;background:none;padding:0;min-height:36px;font-size:13px;color:var(--mute);text-decoration:underline;font-weight:600}
+</style>
+<section class="view hide" id="v-play">
+ <div class="top"><button data-go="jouer">← Catégories</button><span class="count" id="playCount"></span></div>
+ <div class="card" id="card" role="button" tabindex="0" aria-label="Carte suivante"><div class="card-head" id="cardHead"></div><div class="card-body" id="cardBody"></div></div>
+ <div class="ctl">
+  <button class="ic no" id="noBtn" aria-label="Nulle : à la poubelle">👎</button>
+  <button class="next" id="nextBtn">Suivante →</button>
+  <button class="ic yes" id="yesBtn" aria-label="J'aime : m'en proposer d'autres comme ça" aria-pressed="false">👍</button>
+ </div>
+ <div class="hint"><button class="linkish" id="prevBtn">← carte précédente</button> · 👍 = plus de cartes comme ça · 👎 = poubelle</div>
+</section>
+
+<style>
+.form{display:grid;gap:12px;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px;box-shadow:6px 6px 0 var(--line);margin-top:12px}
+.form label{font-weight:700;font-size:14px;display:grid;gap:6px}
+.checks{display:flex;gap:8px;flex-wrap:wrap}
+.checks label{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:600;min-height:40px}
+.checks input{width:auto;margin:0}
+.primary{background:var(--ink);color:var(--bg);min-height:52px;font-size:17px}
+.note{font-size:14px;color:var(--mute);margin:0}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item button{flex:none;font-size:13px;min-height:36px;padding:4px 10px}
+.empty{font-size:15px;color:var(--mute);padding:12px;border:2px dashed var(--mute);border-radius:16px;text-align:center}
+</style>
+<section class="view hide" id="v-cartes">
+ <h2 style="font-size:34px">Mes cartes</h2>
+ <p class="note" style="margin-top:8px">Ajoute tes propres cartes : elles rejoignent le paquet avec le badge « Fait maison ».</p>
+ <form class="form" id="propForm">
+  <label>Type<select id="pType"></select></label>
+  <label id="pAL"><span id="pALt">Ta carte</span><textarea id="pText" rows="3" maxlength="220" required></textarea></label>
+  <label id="pBL" class="hide"><span id="pBLt">Option B</span><input id="pB" maxlength="220"></label>
+  <div><div style="font-weight:700;font-size:14px;margin-bottom:6px">Ambiances</div><div class="checks" id="pModes"></div></div>
+  <button class="primary" type="submit">Ajouter au paquet</button>
+  <div id="propMsg" class="note" role="status"></div>
+ </form>
+ <div class="lbl" style="margin-top:22px">Mes cartes maison</div>
+ <div class="list" id="mineList"></div>
+ <div class="lbl" style="margin-top:22px">Échanger avec des amis</div>
+ <div class="form">
+  <p class="note">Copie ton code et envoie-le. Tes amis le collent ici pour récupérer tes cartes.</p>
+  <button id="copyPack">Copier mon code</button>
+  <label>Coller un code<textarea id="packIn" rows="2" placeholder="TABLEE:…"></textarea></label>
+  <button id="importPack">Importer</button>
+  <div id="packMsg" class="note" role="status"></div>
+ </div>
+ <div class="lbl" style="margin-top:22px">Cartes masquées</div>
+ <div id="hiddenBox" class="note"></div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:3px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 0;border-radius:12px;min-height:54px}
+nav button span{font-size:22px;line-height:1}
+nav button[aria-current=page]{background:var(--sun);color:#1B1B2F}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<nav aria-label="Navigation"><div class="in">
+ <button data-go="jouer" aria-current="page"><span>🎲</span>Jouer</button>
+ <button data-go="defis"><span>🎯</span>Défis</button>
+ <button data-go="cartes"><span>✍️</span>Mes cartes</button>
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+{
+// Ambiances : c chill, r fou rire, d deep talk, k créatif, f famille
+const MODES=[["tous","✨ Tout"],["r","😂 Fou rire"],["c","🛋️ Chill"],["d","🌙 Deep talk"],["k","🎨 Créatif"],["f","👨‍👩‍👧 Famille"]];
+const D=window.TABLEE_DATA||{};
+const rows=k=>(D[k]||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf("~");return i<0?[l,""]:[l.slice(0,i).trim(),l.slice(i+1).trim()]});
+const parts=t=>t.split("|").map(x=>x.trim());
+const DIX=rows("dix").map(([t,m])=>{const p=parts(t);return [+p[0]||10,p[1]||"",m]});
+const RELANCE_DIX=["Quelle note maintenant ? Chacun annonce son chiffre à voix haute.","Ça tient à 10 ou ça chute ? Celui qui donne la note la plus basse se justifie.","Quelqu'un ose défendre ce comportement ?","Chacun annonce sa note. Celui qui est le plus loin de la moyenne s'explique.","Qui, dans la pièce, pourrait être cette personne ? (On a le droit de ne pas répondre.)"];
+const it=k=>rows(k).map(([t,m])=>[t.replace(/\s*\|\s*/g,"|"),m]);
+const CATS=[
+ {id:"dix",ico:"🔟",name:"C'est un 10 mais…",desc:"La note tient ou ça chute ?",color:"#FFD23F",kind:"dix"},
+ {id:"tp",ico:"⚖️",name:"Tu préfères…",desc:"Deux options, aucune échappatoire",color:"#16B3A3",kind:"ab",relance:"Chacun choisit à voix haute. Le camp le moins nombreux plaide sa cause.",items:it("tp")},
+ {id:"qui",ico:"👉",name:"Qui pourrait le plus…",desc:"À trois, tout le monde pointe",color:"#9B8CFF",kind:"talk",prefix:"Qui pourrait le plus ",suffix:" ?",relance:"3, 2, 1… tout le monde pointe quelqu'un. La personne la plus désignée a le droit de se défendre.",items:it("qui")},
+ {id:"flag",ico:"🚩",name:"Red, green ou beige flag ?",desc:"Le tribunal des manies",color:"#FF5A7A",kind:"talk",relance:"Red, green ou beige flag ? Tout le monde répond en même temps. (Beige = ni bien ni mal, juste bizarre.)",items:it("flag")},
+ {id:"deb",ico:"🎤",name:"Débat absurde",desc:"Défendre l'indéfendable",color:"#FF8A3D",kind:"talk",relance:"Désignez un avocat pour et un avocat contre. Une minute chacun, puis le groupe tranche.",timer:60,items:it("deb")},
+ {id:"imp",ico:"🌶️",name:"Opinion impopulaire",desc:"D'accord ou pas d'accord ?",color:"#F4A261",kind:"talk",relance:"Main levée si tu es d'accord. Le camp minoritaire a 30 secondes pour retourner la table.",items:it("imp")},
+ {id:"jam",ico:"✋",name:"Je n'ai jamais…",desc:"On baisse un doigt (ou on boit)",color:"#16B3A3",kind:"talk",prefix:"Je n'ai jamais ",relance:"Ceux qui l'ont déjà fait baissent un doigt et racontent en une phrase.",items:it("jam")},
+ {id:"aov",ico:"💋",name:"Action hot",desc:"Des actions osées, à faire maintenant",color:"#E63E6D",kind:"talk",relance:"Le lecteur choisit qui fait l'action. Joker : boire deux gorgées ou un gage à la place. Tout contact seulement si l'autre est d'accord.",items:it("aov")},
+ {id:"hot",ico:"🔥",name:"Sur la sellette",desc:"Une personne, une question gênante",color:"#E76F51",kind:"talk",relance:"Le lecteur désigne qui répond. Un joker par personne et par soirée pour passer.",items:it("hot")},
+ {id:"deep",ico:"🌙",name:"Questions deep",desc:"Pour la fin de soirée",color:"#5A6BFF",kind:"talk",relance:"On fait le tour. Pas de mauvaise réponse, on écoute jusqu'au bout.",items:it("deep")},
+ {id:"mini",ico:"⏱️",name:"Mini-jeux",desc:"Des jeux rapides sans matériel",color:"#FFD23F",kind:"mini",items:it("mini")}
+];
+const DEFIS=rows("defis").map(([t,m])=>{const p=parts(t);return [p[0],p[1]||"",p[2]||"Ce soir",m]});
+const BOIRE=window.TABLEE_BOIRE||[];
+const KEY="tablee.v2";
+let S={mode:"tous",mine:[],hidden:[],favs:[],likes:[],dislikes:[],sinceGen:0,lastGen:0};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2000)};
+const DEFCAT={id:"defis",ico:"🎯",name:"Défis",color:"#FF5A7A",kind:"defi"};
+const BOIRECAT={id:"boire",ico:"🍻",name:"Jeux à boire",color:"#C9A227",kind:"boire"};
+const catOf=id=>id==="defis"?DEFCAT:id==="boire"?BOIRECAT:CATS.find(c=>c.id===id);
+
+function allCards(){
+ const o=[];
+ DIX.forEach((d,i)=>o.push({id:"dix-"+i,cat:"dix",n:d[0],text:d[1],modes:d[2]}));
+ CATS.forEach(c=>(c.items||[]).forEach((it,i)=>o.push({id:c.id+"-"+i,cat:c.id,text:it[0],modes:it[1]})));
+ DEFIS.forEach((d,i)=>o.push({id:"defis-"+i,cat:"defis",title:d[0],text:d[1],dur:d[2],modes:d[3]}));
+ BOIRE.forEach((b,i)=>o.push({id:"boire-"+i,cat:"boire",title:b.t,text:b.r,matos:b.m,sans:b.s,modes:""}));
+ S.mine.forEach(m=>o.push(Object.assign({own:true},m)));
+ return o;
+}
+const okMode=x=>S.mode==="tous"||!x.modes||x.modes.includes(S.mode);
+const pool=cat=>allCards().filter(x=>(cat==="ai"?!!x.ai:cat==="mix"?x.cat!=="defis"&&x.cat!=="boire":x.cat===cat)&&!S.hidden.includes(x.id)&&okMode(x));
+
+const VIEWS=["jouer","play","cartes"];
+function go(v){
+ if(v==="defis"){startPlay("defis");return}
+ VIEWS.forEach(n=>$("v-"+n).classList.toggle("hide",n!==v));
+ const navOn=v==="play"?(P&&P.cat==="defis"?"defis":"jouer"):v;
+ document.querySelectorAll("nav button").forEach(b=>b.dataset.go===navOn?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ if(v==="jouer")renderJouer();
+ if(v==="cartes")renderCartes();
+ window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
+
+function renderJouer(){
+ $("modes").innerHTML=MODES.map(([k,l])=>`<button data-mode="${k}" aria-pressed="${S.mode===k}">${l}</button>`).join("");
+ const n=id=>pool(id).length;
+ $("cats").innerHTML=`<button class="cat wide roulette" data-cat="mix"><span class="ico">🎰</span><span><b>La roulette</b><small>Un peu de tout, au hasard · ${n("mix")} cartes</small></span></button>`+
+  CATS.filter(c=>n(c.id)>0).map(c=>`<button class="cat" data-cat="${c.id}" style="background:${c.color}"><span class="ico">${c.ico}</span><span><b>${esc(c.name)}</b><small>${esc(c.desc)} · ${n(c.id)}</small></span></button>`).join("")+
+  `<button class="cat wide" data-cat="defis" style="background:#FF5A7A"><span class="ico">🎯</span><span><b>Défis</b><small>À lancer à quelqu'un du groupe, dont la Journée Oui · ${n("defis")}</small></span></button>`+
+  `<button class="cat wide" data-cat="boire" style="background:#C9A227"><span class="ico">🍻</span><span><b>Jeux à boire</b><small>${BOIRE.length} jeux simples avec leurs règles, et une version sans alcool pour chacun</small></span></button>`;
+ renderAi();
+ const favs=allCards().filter(c=>S.favs.includes(c.id));
+ $("favList").innerHTML=favs.length?`<div class="list">${favs.map(c=>`<div class="item"><span>${esc(label(c))}</span><button data-replay="${esc(c.id)}">Lire</button></div>`).join("")}</div>`:`<div class="empty">Touche 👍 pendant le jeu : tes cartes préférées arrivent ici, et l'IA s'en sert pour t'en écrire de nouvelles.</div>`;
+}
+const pre=(c,k)=>{if(!k||!k.prefix)return c.text;const t=c.text;return t.toLowerCase().startsWith(k.prefix.trim().toLowerCase().slice(0,12))?t:k.prefix+t+(k.suffix&&!/[?!.]$/.test(t)?k.suffix:"")};
+const label=c=>c.cat==="dix"?`C'est un ${c.n} mais ${c.text}`:(c.cat==="defis"||c.cat==="boire")?c.title:pre(c,catOf(c.cat)).split("|").slice(0,2).join(" ou ");
+$("modes").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(b){S.mode=b.dataset.mode;save();renderJouer()}});
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b)startPlay(b.dataset.cat)});
+$("favList").addEventListener("click",e=>{const b=e.target.closest("[data-replay]");if(!b)return;const c=allCards().find(x=>x.id===b.dataset.replay);if(!c)return;
+ P={cat:c.cat,deck:[c,...shuffle(pool(c.cat).filter(x=>x.id!==c.id))],i:0};go("play");show()});
+
+let P=null,tid=null;
+function startPlay(cat){
+ const d=shuffle(pool(cat));
+ if(!d.length){toast("Aucune carte pour cette ambiance");return}
+ P={cat,deck:d,i:0};go("play");show();
+}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function show(){
+ clearInterval(tid);
+ const c=P.deck[P.i],k=catOf(c.cat);
+ $("playCount").textContent=`${P.i+1} / ${P.deck.length}`;
+ $("cardHead").style.background=k.color;
+ $("cardHead").innerHTML=`<span>${k.ico} ${esc(k.name)}</span>${c.ai?'<span class="pill">✨ Écrite pour toi</span>':c.own?'<span class="pill">Fait maison</span>':c.dur?`<span class="pill">${esc(c.dur)}</span>`:""}`;
+ let h="",sec=0;
+ if(k.kind==="dix")h=`<div class="lead">C'est un ${c.n} mais…</div><div class="prompt">${esc(c.text)}</div><div class="relance">${esc(rnd(RELANCE_DIX))}</div>`;
+ else if(k.kind==="ab"){const[a,b]=c.text.split("|");h=`<div class="lead" style="font-size:24px">Tu préfères…</div><div class="prompt">${esc(a)}</div><div class="or">ou</div><div class="prompt">${esc(b||"")}</div><div class="relance">${esc(k.relance)}</div>`}
+ else if(k.kind==="mini"){const[t,r,s]=c.text.split("|");sec=+s||0;h=`<div class="prompt">${esc(t)}</div><div style="font-size:18px">${esc(r||"")}</div>`}
+ else if(k.kind==="defi")h=`<div class="lead" style="font-size:24px">Le défi, si tu l'acceptes…</div><div class="prompt">${esc(c.title)}</div><div style="font-size:18px">${esc(c.text)}</div><div class="relance">Le lecteur choisit à qui il lance le défi. Refuser, c'est possible, mais il faut faire un compliment à tout le monde.</div>`;
+ else if(k.kind==="boire")h=`<div class="prompt">${esc(c.title)}</div><div class="sub"><b>Matériel :</b> ${esc(c.matos||"Rien")}</div><ol class="rules">${c.text.split(";").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ol><div class="relance"><b>Version sans alcool :</b> ${esc(c.sans||"Remplacez les gorgées par des points ou des gages.")}</div><div class="warn">Des petites gorgées, de l'eau entre deux verres, personne n'est obligé de boire, et on ne prend pas le volant.</div>`;
+ else{sec=k.timer||0;h=`<div class="prompt">${esc(pre(c,k))}</div><div class="relance">${esc(k.relance)}</div>`}
+ if(sec)h+=`<div class="trow"><span class="timer" id="tm">${fmt(sec)}</span><button id="tmGo" data-s="${sec}">Lancer le chrono</button></div>`;
+ $("cardBody").innerHTML=h;
+ const tg=$("tmGo");if(tg)tg.addEventListener("click",e=>{e.stopPropagation();runTimer(+tg.dataset.s)});
+ $("yesBtn").setAttribute("aria-pressed",S.favs.includes(c.id));
+ $("prevBtn").style.visibility=P.i===0?"hidden":"visible";
+}
+function runTimer(s){clearInterval(tid);let t=s;const el=$("tm");
+ tid=setInterval(()=>{t--;if(!document.body.contains(el)){clearInterval(tid);return}el.textContent=t>0?fmt(t):"⏰ Stop !";if(t<=0){clearInterval(tid);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}},1000)}
+function next(){if(P.i<P.deck.length-1)P.i++;else{P.deck=shuffle(P.deck);P.i=0;toast("Paquet mélangé, c'est reparti")}show()}
+function prev(){if(P.i>0){P.i--;show()}}
+$("nextBtn").addEventListener("click",next);$("prevBtn").addEventListener("click",prev);
+$("card").addEventListener("click",e=>{if(!e.target.closest("button"))next()});
+$("card").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();next()}});
+document.addEventListener("keydown",e=>{if($("v-play").classList.contains("hide"))return;if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
+let sx=null;$("card").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+$("card").addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){e.preventDefault();dx<0?next():prev()}});
+const rec=c=>({cat:c.cat,n:c.n,text:c.cat==="tp"?c.text:c.text});
+const TALK=["dix","tp","qui","flag","deb","imp","jam","hot","aov","deep"];
+function advance(){if(!P.deck.length){go("jouer");return}if(P.i>=P.deck.length)P.i=0;show()}
+$("yesBtn").addEventListener("click",()=>{const c=P.deck[P.i];
+ if(!S.favs.includes(c.id)){S.favs.push(c.id);if(TALK.includes(c.cat)){S.likes.push(rec(c));S.likes=S.likes.slice(-80);S.sinceGen++}}
+ save();toast("👍 Noté : l'IA t'en écrira d'autres comme ça");
+ if(S.sinceGen>=8)generate(true);
+ next()});
+$("noBtn").addEventListener("click",()=>{const c=P.deck[P.i];
+ if(!S.hidden.includes(c.id))S.hidden.push(c.id);
+ if(TALK.includes(c.cat)){S.dislikes.push(rec(c));S.dislikes=S.dislikes.slice(-50)}
+ S.favs=S.favs.filter(x=>x!==c.id);
+ if(c.ai)S.mine=S.mine.filter(m=>m.id!==c.id);
+ save();P.deck.splice(P.i,1);toast("🗑️ À la poubelle");advance()});
+
+// Cartes écrites par l'IA à partir des goûts
+let busy=false;
+function adultOn(){try{return localStorage.getItem("tablee.adulte")!=="0"}catch(e){return true}}
+async function generate(auto){
+ if(busy)return;busy=true;renderAi();
+ const count={};S.likes.forEach(l=>count[l.cat]=(count[l.cat]||0)+1);
+ const cats=Object.keys(count).sort((a,b)=>count[b]-count[a]).slice(0,4);
+ try{
+  const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json","X-Tablee":"1"},
+   body:JSON.stringify({adult:adultOn(),likes:S.likes.slice(-30),dislikes:S.dislikes.slice(-20),cats})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!Array.isArray(d.cards))throw new Error(d.error||"erreur");
+  let n=0;const seen=new Set(allCards().map(c=>c.text.toLowerCase()));
+  d.cards.forEach((c,i)=>{if(!catOf(c.cat)||seen.has(String(c.text).toLowerCase()))return;
+   S.mine.push({id:"ai"+Date.now().toString(36)+i,cat:c.cat,n:c.n,text:String(c.text).slice(0,200),modes:"",ai:true});n++});
+  S.sinceGen=0;S.lastGen=Date.now();save();
+  toast(n?`✨ ${n} nouvelles cartes écrites pour toi`:"Rien de nouveau cette fois");
+ }catch(e){if(!auto)toast("L'IA ne répond pas, réessaie dans un moment")}
+ busy=false;renderAi();if(!$("v-jouer").classList.contains("hide"))renderJouer();
+}
+function renderAi(){
+ const box=$("aiBox");if(!box)return;
+ const n=pool("ai").length,lk=S.likes.length;
+ box.innerHTML=`<b>Des cartes écrites selon tes goûts</b><small>${lk?`${lk} carte${lk>1?"s":""} aimée${lk>1?"s":""} · ${n} carte${n>1?"s":""} écrite${n>1?"s":""} pour toi. De nouvelles arrivent toutes les 8 cartes aimées et chaque jour.`:"Joue et mets 👍 aux cartes qui te font rire : l'IA t'en écrira d'autres dans le même style."}</small><div class="row2">${n?`<button id="aiPlay">Jouer mes cartes ✨</button>`:""}<button id="aiGen"${busy?" disabled":""}>${busy?"Écriture en cours…":"Écrire de nouvelles cartes"}</button></div>`;
+ const pl=$("aiPlay");if(pl)pl.onclick=()=>startPlay("ai");
+ $("aiGen").onclick=()=>generate(false);
+}
+const AICAT={id:"ai",ico:"✨",name:"Pour toi",color:"#9B8CFF",kind:"talk"};
+
+// Mes cartes
+const TYPES=[["dix","🔟 C'est un 10 mais…"],...CATS.slice(1).map(c=>[c.id,c.ico+" "+c.name]),["defis","🎯 Défi"]];
+$("pType").innerHTML=TYPES.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("");
+$("pModes").innerHTML=MODES.slice(1).map(([k,l])=>`<label><input type="checkbox" value="${k}"${k==="r"?" checked":""}> ${l}</label>`).join("");
+const FORM={dix:["La suite, après « C'est un 10 mais… »","Ex. : il met des vocaux de 7 minutes pour dire « ok »",null],
+ tp:["Option A","Ex. : Ne plus jamais pouvoir dire « genre »",["Option B","Ex. : Ne plus jamais pouvoir dire « en vrai »"]],
+ mini:["Nom du jeu","Ex. : Le blind test humain",["Règle","Ex. : chacun fredonne une chanson, les autres devinent"]],
+ defis:["Nom du défi","Ex. : Le compliment à un inconnu",["Ce qu'il faut faire","Ex. : faire un compliment sincère à un inconnu avant minuit"]]};
+function syncType(){const t=$("pType").value,f=FORM[t]||["Ta carte","Écris ta carte",null];
+ $("pALt").textContent=f[0];$("pText").placeholder=f[1];$("pBL").classList.toggle("hide",!f[2]);
+ if(f[2]){$("pBLt").textContent=f[2][0];$("pB").placeholder=f[2][1]}}
+$("pType").addEventListener("change",syncType);syncType();
+$("propForm").addEventListener("submit",e=>{e.preventDefault();
+ const cat=$("pType").value,a=$("pText").value.trim().replace(/\|/g,"/"),b=$("pB").value.trim().replace(/\|/g,"/");
+ if(!a)return;if(FORM[cat]&&FORM[cat][2]&&!b){$("propMsg").textContent="Il manque le deuxième champ.";return}
+ const modes=[...$("pModes").querySelectorAll("input:checked")].map(i=>i.value).join("");
+ const id="m"+Date.now().toString(36);let card={id,cat,modes};
+ if(cat==="dix")Object.assign(card,{n:10,text:a.replace(/^c'est un 10 mais\s*/i,"")});
+ else if(cat==="tp")card.text=a+"|"+b;else if(cat==="mini")card.text=a+"|"+b+"|0";
+ else if(cat==="defis")Object.assign(card,{title:a,text:b,dur:"Ce soir"});else card.text=a;
+ S.mine.push(card);save();$("pText").value="";$("pB").value="";$("propMsg").textContent="Ajoutée au paquet !";renderCartes()});
+function renderCartes(){
+ $("mineList").innerHTML=S.mine.length?S.mine.slice().reverse().map(m=>`<div class="item"><span>${esc(label(m))}</span><button data-del="${esc(m.id)}">Supprimer</button></div>`).join(""):`<div class="empty">Pas encore de carte maison.</div>`;
+ const hc=allCards().filter(c=>S.hidden.includes(c.id));
+ $("hiddenBox").innerHTML=hc.length?`<div class="list">${hc.map(c=>`<div class="item"><span>${esc(label(c))}</span><button data-unhide="${esc(c.id)}">Réafficher</button></div>`).join("")}</div>`:"Aucune carte masquée.";
+}
+$("mineList").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){S.mine=S.mine.filter(m=>m.id!==b.dataset.del);save();renderCartes()}});
+$("hiddenBox").addEventListener("click",e=>{const b=e.target.closest("[data-unhide]");if(b){S.hidden=S.hidden.filter(x=>x!==b.dataset.unhide);save();renderCartes()}});
+$("copyPack").addEventListener("click",async()=>{
+ if(!S.mine.length){$("packMsg").textContent="Ajoute d'abord une carte.";return}
+ const code="TABLEE:"+btoa(unescape(encodeURIComponent(JSON.stringify(S.mine.map(({id,own,...r})=>r)))));
+ try{await navigator.clipboard.writeText(code);$("packMsg").textContent="Code copié !"}
+ catch(e){$("packIn").value=code;$("packIn").select();$("packMsg").textContent="Sélectionne et copie le code ci-dessus."}});
+$("importPack").addEventListener("click",()=>{
+ try{const v=$("packIn").value.trim();if(!v.startsWith("TABLEE:"))throw 0;
+  const arr=JSON.parse(decodeURIComponent(escape(atob(v.slice(7)))));let n=0;
+  for(const it of arr){if(!it||!catOf(it.cat)||typeof it.text!=="string")continue;
+   const card={id:"m"+Date.now().toString(36)+n,cat:it.cat,text:it.text.slice(0,460),modes:String(it.modes||"").replace(/[^crdkf]/g,"")};
+   if(it.cat==="dix")card.n=Math.min(10,Math.max(0,+it.n||10));if(it.cat==="defis"){card.title=String(it.title||"Défi").slice(0,120);card.dur=String(it.dur||"Ce soir").slice(0,20)}
+   if(S.mine.some(m=>m.cat===card.cat&&m.text===card.text))continue;S.mine.push(card);n++}
+  save();renderCartes();$("packIn").value="";$("packMsg").textContent=n?`${n} carte(s) importée(s) !`:"Rien de nouveau."}
+ catch(e){$("packMsg").textContent="Code invalide : il doit commencer par TABLEE:"}});
+
+go("jouer");
+if(S.likes.length>=3&&Date.now()-(S.lastGen||0)>20*3600e3)setTimeout(()=>generate(true),1500);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
