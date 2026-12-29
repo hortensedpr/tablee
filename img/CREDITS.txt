@@ -1,0 +1,6 @@
+Photos
+- table.webp, tasses.webp : photo Unsplash (licence Unsplash), via le modele Start Bootstrap "Business Casual" (MIT)
+- telephone.webp : modele Start Bootstrap "Clean Blog" (MIT)
+
+Start Bootstrap : Copyright (c) 2013-2023 Start Bootstrap LLC, licence MIT
+https://opensource.org/license/mit
