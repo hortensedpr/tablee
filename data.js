@@ -937,16 +937,16 @@ window.TABLEE_BOIRE = [
  if(host){
   const b=document.createElement("button");
   b.type="button";
-  b.textContent=on?"🔞 Mode 18+ · passer en mode soft":"😇 Mode soft · repasser en 18+";
-  b.style.cssText="margin:2px 0 12px;border-radius:99px;font-size:14px;min-height:40px;"+(on?"background:#FF5A7A;color:#fff":"");
+  b.textContent=on?"Mode 18+ activé, passer en version soft":"Version soft activée, repasser en 18+";
+  b.className="linkish";b.style.marginTop="8px";
   b.onclick=()=>set(on?"0":"1");
   host.after(b);
  }
  if(pref===null){
   const g=document.createElement("div");
   g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
-  g.style.cssText="position:fixed;inset:0;z-index:20;background:rgba(20,20,42,.92);display:flex;align-items:center;justify-content:center;padding:20px";
-  g.innerHTML='<div style="background:#FFF8E7;color:#1B1B2F;border:3px solid #1B1B2F;border-radius:24px;padding:24px;max-width:420px;display:grid;gap:14px;box-shadow:6px 6px 0 #FF5A7A"><div style="font:400 30px/1.05 \'Archivo Black\',sans-serif">Interdit aux moins de 18 ans</div><p style="margin:0;font-size:16px">Tablée contient des questions hot, des défis osés et des jeux à boire. Rien n\'est obligatoire : chacun peut passer, et tout contact se fait seulement si les deux personnes sont d\'accord.</p><button id="ageYes" style="background:#FF5A7A;color:#fff;border:2px solid #1B1B2F;border-radius:14px;min-height:52px;font:700 17px Inter,sans-serif">J\'ai 18 ans ou plus</button><button id="ageSoft" style="background:#fff;color:#1B1B2F;border:2px solid #1B1B2F;border-radius:14px;min-height:44px;font:700 15px Inter,sans-serif">Version soft (sans contenu 18+)</button><button data-guide style="background:none;border:0;color:#1B1B2F;min-height:44px;font:600 15px Inter,sans-serif;text-decoration:underline">Comment ça marche, et l\'installer</button></div>';
+  g.className="age";
+  g.innerHTML='<div><img src="/img/tasses.webp" alt=""><b class="age-n">18+</b><h1>Interdit aux moins de 18 ans</h1><p>Tablée contient des questions hot, des défis osés et des jeux à boire. Rien n\'est obligatoire : chacun peut passer, et tout contact se fait seulement si les deux personnes sont d\'accord.</p><button id="ageYes">J\'ai 18 ans ou plus</button><button id="ageSoft">Version soft, sans contenu 18+</button><button data-guide class="linkish" type="button">À quoi ça sert ?</button></div>';
   document.body.appendChild(g);
   g.querySelector("#ageYes").onclick=()=>{try{localStorage.setItem("tablee.adulte","1")}catch(e){}g.remove()};
   g.querySelector("#ageSoft").onclick=()=>set("0");

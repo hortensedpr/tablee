@@ -1,4 +1,4 @@
-window.GUIDE_CONF = {slot:"header .logo",
+window.GUIDE_CONF = {slot:".barre .logo",
 store:"local",
 t:{
  "fr": {
@@ -6,7 +6,7 @@ t:{
   "what": "Tablée lance la discussion en soirée : des questions, des débats absurdes, des défis et des jeux à boire.",
   "steps": [
    "Une seule personne tient le téléphone et lit la carte à voix haute. Les autres réagissent.",
-   "Choisis une ambiance, puis une catégorie. Touche la carte pour passer à la suivante.",
+   "Choisis un type de cartes, règle l’ambiance si tu veux, puis touche la table pour passer à la carte suivante.",
    "« Mes cartes » te laisse écrire les vôtres."
   ],
   "note": "Contenu 18+ par défaut, avec une version soft. Chacun peut toujours passer."
