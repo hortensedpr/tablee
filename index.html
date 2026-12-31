@@ -15,6 +15,7 @@
 <link rel="preload" href="/img/table.webp" as="image">
 <link rel="stylesheet" href="/guide.css">
 <link rel="stylesheet" href="/table.css">
+<link rel="stylesheet" href="/cartes.css">
 <script src="/guide.js" defer></script>
 </head>
 <body>
@@ -22,19 +23,16 @@
 <section id="v-jouer">
  <div class="salle" id="salle">
   <header class="barre"><div class="logo">Tablée</div><span class="devise">Une personne lit<i>, tout le monde débat</i></span></header>
-  <button class="plateau" id="plateau" aria-label="Faire tourner la table : carte suivante">
-   <img src="/img/table.webp" alt=""><span class="mot" id="mot" aria-hidden="true"></span><img src="/img/tasses.webp" alt="">
-  </button>
- </div>
- <div class="jeu">
   <div class="onglets" id="onglets" role="group" aria-label="Type de cartes"></div>
-  <div class="carte in24" id="card" aria-live="polite"></div>
+  <div class="pile" id="pile"><i class="dos d3" aria-hidden="true"></i><i class="dos d2" aria-hidden="true"></i><i class="dos d1" aria-hidden="true"></i>
+   <div class="carte" id="card" aria-live="polite"></div></div>
+  <div class="mise"><button class="rd" id="moins" aria-label="Baisser la note">−</button><p><span class="mot" id="mot"></span><small id="motS"></small></p><button class="rd" id="plus" aria-label="Monter la note">+</button></div>
   <div class="ctl">
    <button class="ic" id="noBtn" aria-label="Nulle : ne plus voir cette carte">Nulle</button>
    <button class="next" id="nextBtn">Carte suivante</button>
    <button class="ic" id="yesBtn" aria-label="J'aime : m'en proposer d'autres comme ça" aria-pressed="false">J'aime</button>
   </div>
-  <div class="in24"><button class="linkish" id="prevBtn">Revenir à la carte précédente</button></div>
+  <button class="linkish" id="prevBtn">Revenir à la carte précédente</button>
  </div>
  <div class="dessous">
   <div class="bloc in24" style="padding-top:14px"><h2>L'ambiance</h2><div class="modes" id="modes" role="group" aria-label="Ambiance"></div></div>
@@ -178,15 +176,27 @@ const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 const MOT={ab:"OU",mini:"GO",defi:"CAP ?",boire:"TCHIN",qui:"QUI ?",flag:"FLAG",deb:"NON !",imp:"MOI ?",jam:"JAMAIS",aov:"CAP ?",hot:"TOI",deep:"SI…"};
 const TAILLE=[0,.6,.38,.28,.2,.17,.14];
 let tour=0,note=10;
-function poser(m,anime){const el=$("mot"),n=String(m);el.innerHTML=`<span>${esc(n)}</span>`;el.style.setProperty("--t",TAILLE[Math.min(6,n.replace(/ /g,"").length)]);
+function poser(m,anime){const el=$("mot"),n=String(m);el.innerHTML=`<span>${esc(n)}</span>`;
  el.classList.remove("pop");if(anime){void el.offsetWidth;el.classList.add("pop")}}
-function tourner(){$("plateau").style.setProperty("--rot",tour*45+(10-note)*9+"deg")}
+// Les cartes jetées : la carte lue part en tournant et reste au bord de la table ; la suivante se retourne sur le paquet.
+const CALME=matchMedia("(prefers-reduced-motion:reduce)"),JET=[[-1,-.16,-17],[1,-.24,14],[-1,.3,12],[1,.26,-15],[-1,.06,22]];let jetee=0;
+function jeter(){const c=$("card"),pile=$("pile");if(!c.firstChild||CALME.matches||!pile.animate||document.hidden)return;
+ const r=c.getBoundingClientRect(),f=c.cloneNode(true);f.removeAttribute("id");f.removeAttribute("aria-live");f.setAttribute("aria-hidden","true");f.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));f.querySelectorAll("button,input").forEach(e=>e.tabIndex=-1);f.className="carte jetee";f.style.height=r.height+"px";
+ const p=JET[jetee%5],large=$("salle").clientWidth,dx=p[0]*(large/2+r.width*(large>900?-.12:.1)),dy=p[1]*r.height;jetee++;
+ pile.insertBefore(f,pile.firstChild);f.style.zIndex=30;
+ f.animate([{transform:"none",easing:"cubic-bezier(.2,.7,.4,1)"},{transform:`translate(${dx*.55}px,${dy-90}px) rotate(${p[0]*110}deg) scale(1.06)`,offset:.45},{transform:`translate(${dx}px,${dy}px) rotate(${p[0]*180+p[2]}deg) scale(.66)`}],{duration:620,fill:"forwards"}).onfinish=()=>{f.style.zIndex=0};
+ const V=pile.querySelectorAll(".jetee");if(V.length>5)V[V.length-1].remove()}
+function retourner(arr){const c=$("card");if(CALME.matches||!c.animate)return;
+ if(arr){c.animate([{transform:"translateX(-60%) rotate(-24deg) scale(.7)",opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.2,.9,.3,1)"});return}
+ c.classList.add("dos-vu");c.animate([{transform:"rotate(-3deg) scale(.96,.97)"},{transform:"rotate(-1deg) scale(.02,1.04)"}],{duration:190,easing:"ease-in"}).onfinish=()=>{c.classList.remove("dos-vu");c.animate([{transform:"rotate(1deg) scale(.02,1.05)"},{transform:"none"}],{duration:260,easing:"cubic-bezier(.2,.9,.3,1.2)"})}}
+function noter(d){if(!P||catOf(P.deck[P.i].cat).kind!=="dix")return;note=Math.max(0,Math.min(10,note+d));poser(note,true);$("moins").disabled=note<=0;$("plus").disabled=note>=10}
+$("moins").addEventListener("click",()=>noter(-1));$("plus").addEventListener("click",()=>noter(1));
 function show(){
  clearInterval(tid);
  const c=P.deck[P.i],k=catOf(c.cat);let h="",sec=0,tete=k.name,mot=MOT[k.id]||MOT[k.kind];
- const T=(t,extra)=>`<div class="texte${t.length>95?" long":""}">${esc(t)}</div>${extra||""}`,R=t=>`<p class="relance">${esc(t)}</p>`;
+ const lie=t=>esc(t).replace(/« /g,"«\u00a0").replace(/ (»|\?|!|:|;)/g,"\u00a0$1"),T=(t,extra)=>`<div class="texte${t.length>95?" long":""}">${lie(t)}</div>${extra||""}`,R=t=>`<p class="relance">${esc(t)}</p>`;
  if(k.kind==="dix"){note=Math.max(0,Math.min(10,c.n));mot=note;tete=`C'est un ${c.n}, mais`;
-  h=T(c.text,`<div class="note10"><div><label for="nt">La table descend à</label><output id="ntO">${note} sur 10</output></div><input id="nt" type="range" min="0" max="10" value="${note}"></div>`+R(rnd(RELANCE_DIX)))}
+  h=T(c.text,R(rnd(RELANCE_DIX)))}
  else if(k.kind==="ab"){const[a,b]=c.text.split("|");tete="Tu préfères";const L=(a+b).length>95?" long":"";h=`<div class="texte${L}">${esc(a)}<span class="ou">ou</span>${esc(b||"")}</div>`+R(k.relance)}
  else if(k.kind==="mini"){const[t,r,s]=c.text.split("|");sec=+s||0;h=T(t,`<p class="suite">${esc(r||"")}</p>`)}
  else if(k.kind==="defi"){tete="Le défi, si tu l'acceptes";h=T(c.title,`<p class="suite">${esc(c.text)}</p>`+R("Le lecteur choisit à qui il lance le défi. Refuser, c'est possible, mais il faut faire un compliment à tout le monde."))}
@@ -196,8 +206,7 @@ function show(){
  if(sec)h+=`<div class="trow"><button id="tmGo">Lancer le chrono, ${fmt(sec)}</button></div>`;
  const tag=c.ai?"Écrite pour toi":c.own?"Fait maison":c.dur||"";
  $("card").innerHTML=`<div class="haut"><span>${esc(tete)}${tag?` <span class="pill">${esc(tag)}</span>`:""}</span><span>${P.i+1} sur ${P.deck.length}</span></div>`+h;
- poser(mot,true);tourner();
- const nt=$("nt");if(nt)nt.addEventListener("input",()=>{note=+nt.value;$("ntO").textContent=note+" sur 10";poser(note);tourner()});
+ poser(mot,true);const dx=k.kind==="dix";$("salle").classList.toggle("avec-note",dx);$("motS").textContent=dx?"Il ou elle passe à combien ?":"";if(dx)noter(0);$("card").scrollTop=0;
  const tg=$("tmGo");if(tg)tg.addEventListener("click",()=>runTimer(sec,tg));
  $("yesBtn").setAttribute("aria-pressed",S.favs.includes(c.id));
  $("prevBtn").style.visibility=P.i===0?"hidden":"visible";
@@ -205,11 +214,10 @@ function show(){
 // Le chrono s'affiche en grand au milieu de la table
 function runTimer(s,b){clearInterval(tid);let t=s;b.textContent="Relancer le chrono";poser(t);
  tid=setInterval(()=>{t--;poser(t>0?t:"STOP");if(t<=0){clearInterval(tid);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}},1000)}
-function next(){tour++;if(P.i<P.deck.length-1)P.i++;else{P.deck=shuffle(P.deck);P.i=0;toast("Paquet mélangé, c'est reparti")}show()}
-function prev(){if(P.i>0){tour--;P.i--;show()}}
+function next(){jeter();tour++;if(P.i<P.deck.length-1)P.i++;else{P.deck=shuffle(P.deck);P.i=0;toast("Paquet mélangé, c'est reparti")}show();retourner()}
+function prev(){if(P.i>0){const v=$("pile").querySelector(".jetee");if(v)v.remove();jetee=Math.max(0,jetee-1);P.i--;show();retourner(true)}}
 $("nextBtn").addEventListener("click",next);$("prevBtn").addEventListener("click",prev);
-$("plateau").addEventListener("click",next);
-$("card").addEventListener("click",e=>{if(!e.target.closest("button,.note10"))next()});
+$("card").addEventListener("click",e=>{if(!e.target.closest("button"))next()});
 document.addEventListener("keydown",e=>{if($("v-jouer").classList.contains("hide")||e.target.matches("input,textarea,select")||document.querySelector("dialog[open]"))return;if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
 let sx=null;$("card").addEventListener("touchstart",e=>{sx=e.target.closest("input")?null:e.touches[0].clientX},{passive:true});
 $("card").addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){e.preventDefault();dx<0?next():prev()}});
@@ -226,7 +234,7 @@ $("noBtn").addEventListener("click",()=>{const c=P.deck[P.i];
  if(TALK.includes(c.cat)){S.dislikes.push(rec(c));S.dislikes=S.dislikes.slice(-50)}
  S.favs=S.favs.filter(x=>x!==c.id);
  if(c.ai)S.mine=S.mine.filter(m=>m.id!==c.id);
- save();P.deck.splice(P.i,1);toast("Tu ne la verras plus");tour++;advance();renderTabs()});
+ save();jeter();P.deck.splice(P.i,1);toast("Tu ne la verras plus");advance();retourner();renderTabs()});
 
 // Cartes écrites par l'IA à partir des goûts
 let busy=false;

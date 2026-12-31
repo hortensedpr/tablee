@@ -1,0 +1,26 @@
+/* Tablée · les cartes jetées : un paquet au milieu, on lit, on jette, la suivante se retourne. */
+#v-jouer:not(.hide){display:block}
+.salle{position:relative;height:auto;min-height:calc(100svh - var(--nav));display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(62px + env(safe-area-inset-top)) 20px 14px;overflow:hidden}
+.salle .onglets{align-self:stretch;margin:0 -20px;padding:0 20px;flex:none}.salle .onglets button{color:#fff;min-height:46px;border-color:transparent}.salle .onglets button[aria-pressed=true]{border-color:#D8FF5A;color:#D8FF5A}
+.pile{position:relative;flex:1 1 auto;width:min(78vw,340px);min-height:300px;max-height:440px;margin:6px 0 2px}
+.pile .carte{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:22px;border-radius:22px;background:#fff;color:#14033F;box-shadow:0 18px 40px rgba(20,3,63,.34);overflow:hidden auto;scrollbar-width:none;will-change:transform}
+.pile .carte .haut{font-size:17px;flex-wrap:wrap}.pile .carte .haut span:last-child{color:#574C78}.pile .carte .texte{font-size:clamp(26px,7.8vw,36px);line-height:1.03;margin-top:auto}.pile .carte .texte.long{font-size:clamp(21px,6vw,27px);line-height:1.1}.pile .carte :is(.relance){color:#574C78;margin:0;font-size:15px}.pile .carte .ou{color:#5A1FFF}.pile .carte .pill{background:#EDE7FF}.pile .carte .suite{margin:0;font-size:16px}.pile .carte .trow{margin:0}.pile .carte .trow button{background:#14033F;color:#fff;width:100%}.pile .carte .regles{margin:0;font-size:16px;gap:5px}
+.pile .carte:has(.regles) .texte{font-size:28px;margin-top:0}
+.pile .jetee{pointer-events:none;overflow:hidden;z-index:0}
+.pile .dos-vu{background:#D8FF5A}.pile .dos-vu>*{visibility:hidden}
+.dos{position:absolute;inset:0;border-radius:22px;background:#D8FF5A;box-shadow:0 10px 26px rgba(20,3,63,.28);z-index:10}.dos.d1{transform:rotate(-2.5deg) translateY(-5px)}.dos.d2{transform:rotate(3deg) translateY(-8px)}.dos.d3{transform:rotate(-1deg) translateY(-14px)}
+.mise{position:relative;z-index:24;display:flex;align-items:center;justify-content:center;gap:16px;min-height:86px;flex:none}.mise p{min-width:150px;text-align:center}.mise small{display:block;font-size:15px;font-weight:600;white-space:nowrap}.mise small:empty{display:none}
+.mise .mot{position:static;display:block;font:400 72px/1 var(--fun);color:#fff}.salle:not(.avec-note) .rd{display:none}.salle:not(.avec-note) .mise .mot{font-size:58px}
+.rd{width:58px;height:58px;padding:0;border-radius:50%;background:#fff;color:#14033F;font:400 32px/1 var(--fun);flex:none}.rd:disabled{opacity:.45}
+.salle .ctl{position:relative;bottom:auto;z-index:24;align-self:stretch;background:none;padding:0;max-width:560px;width:100%;margin:0 auto}.salle .ctl button{min-height:58px}.salle .ctl .ic{background:#3F0FC9;color:#fff}.salle .ctl .ic[aria-pressed=true]{background:#fff;color:#14033F}.salle .ctl .next{background:#D8FF5A;color:#14033F}
+.salle .linkish{color:#fff;position:relative;z-index:24}.salle :focus-visible{outline-color:#fff}
+.dessous{max-width:1100px;margin:0 auto}
+@media(max-height:720px){.pile{min-height:250px}.mise{min-height:64px}.mise .mot{font-size:52px}.mise small{font-size:14px}.salle:not(.avec-note) .mise .mot{font-size:40px}.salle{gap:8px;padding-bottom:6px}.salle .ctl button{min-height:52px}}
+@media(min-width:900px){
+ .salle{position:relative;top:auto;height:auto;gap:16px;padding-bottom:16px}.salle .onglets{justify-content:center;flex-wrap:wrap;overflow:visible}
+ .pile{width:340px;max-height:430px;min-height:340px}.pile .carte{padding:28px}.pile .carte .texte{font-size:38px}.pile .carte .texte.long{font-size:28px}
+ .mise .mot{font-size:88px}
+ .dessous{padding-bottom:40px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}.dessous .allo{margin:36px 24px 0;border-radius:26px}
+}
+@media(max-width:379px){.salle .ctl button{padding-left:12px;padding-right:12px}.salle .ctl .next{font-size:17px}}
+@media(min-width:900px){.salle .onglets{flex-wrap:nowrap;gap:clamp(12px,1.5vw,24px)}.salle .onglets button{font-size:clamp(14px,1.25vw,17px)}.mise{min-height:0}.salle .linkish{min-height:44px;margin-top:-8px}}
