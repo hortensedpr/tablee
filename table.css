@@ -101,3 +101,5 @@ nav button[aria-current=page]{font-weight:750;color:var(--vi2)}
 .age h1{font-size:34px}.age p{font-size:17px;margin-bottom:6px}
 .age button{min-height:56px;border-radius:28px;background:#fff;color:#14033F;font-size:17px}.age #ageSoft{background:#3F0FC9;color:#fff}.age .linkish{background:none;color:#fff;min-height:44px}
 .devise{white-space:nowrap}.devise i{font-style:normal}@media(max-width:560px){.devise i{display:none}}
+
+@media(max-height:760px){.age{padding:14px 22px}.age>div{gap:8px}.age img{width:min(52vw,24svh)}.age-n{font-size:46px}.age h1{font-size:27px}.age p{font-size:16px;line-height:1.35;margin-bottom:2px}.age button{min-height:50px}}
